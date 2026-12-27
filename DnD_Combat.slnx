@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DnD_Console/DnD_Console.csproj" />
+  <Project Path="DnD_Core/DnD_Core.csproj" />
+</Solution>
