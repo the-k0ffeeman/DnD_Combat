@@ -8,22 +8,45 @@
         /// <param name="user">The combatant using the skill.</param>
         /// <param name="target">The enemy targeted by the skill, if applicable.</param>
         /// <param name="ally">The ally receiving support, if applicable.</param>
-        void Execute(Combatant user, Combatant? target = null, Combatant? ally = null);
+        int Execute(Combatant user, Combatant? target = null, Combatant? ally = null);
+    }
+
+    public class SecondWind : ISkill
+    {
+        public virtual int Execute(Combatant user, Combatant? target = null, Combatant? ally = null)
+        {
+            if (user.IsSkillUsed)
+                return -1;
+            user.UseSkill();
+
+            int oldHp = user.CurrentHp, newHp = oldHp + Dice.Roll(10) + user.Level;
+
+            if (newHp > user.MaxHp) 
+                newHp = user.MaxHp;
+            user.SetHp(newHp);
+
+            return newHp - oldHp;
+        }
     }
 }
-
-// class Skill
-//{
-//public:
-//	virtual ~Skill() = default;
-//virtual void execute(Warrior* me, Warrior* w, Warrior* you = nullptr) = 0;
-//};
 
 //class SecondWind : public Skill
 //{
 //public:
 //	virtual void execute(Warrior* me, Warrior* w, Warrior* you) override;
-//};
+//};//void SecondWind::execute(Warrior* me, Warrior* w, Warrior* you)
+//{
+//    cout << "Cast Second Wind -> "; SetColor(Green, Black);
+//    cout << me->getType() << " (HP: " << me->getHP() << ")\n"; SetColor(White, Black);
+
+//    int oldHP = me->getHP(), newHP = oldHP + d10() + me->getLevel();
+//    if (newHP > me->getMaxHP()) { newHP = me->getMaxHP(); }
+//    ;
+//    me->setHP(newHP);
+
+//    cout << "Health restored: "; SetColor(LightGreen, Black);
+//    cout << "+" << newHP - oldHP << endl; SetColor(White, Black);
+//}
 //class CureWounds : public Skill
 //{
 //public:
@@ -49,19 +72,7 @@
 //public:
 //	virtual void execute(Warrior* me, Warrior* w, Warrior* you) override;
 //};
-//void SecondWind::execute(Warrior* me, Warrior* w, Warrior* you)
-//{
-//    cout << "Cast Second Wind -> "; SetColor(Green, Black);
-//    cout << me->getType() << " (HP: " << me->getHP() << ")\n"; SetColor(White, Black);
 
-//    int oldHP = me->getHP(), newHP = oldHP + d10() + me->getLevel();
-//    if (newHP > me->getMaxHP()) { newHP = me->getMaxHP(); }
-//    ;
-//    me->setHP(newHP);
-
-//    cout << "Health restored: "; SetColor(LightGreen, Black);
-//    cout << "+" << newHP - oldHP << endl; SetColor(White, Black);
-//}
 //void CureWounds::execute(Warrior * me, Warrior * w, Warrior * you)
 //{
 //    cout << "Cast Cure Wounds -> "; SetColor(Green, Black);

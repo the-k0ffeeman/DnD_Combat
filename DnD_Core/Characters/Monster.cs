@@ -1,28 +1,16 @@
 ﻿namespace DnD_Combat.Core
 {
-    public class Monster : Combatant
+    public abstract class Monster(int baseHp, int roll, int damageModifier, ISkill? skill, string type) : Combatant(1, baseHp, 0, roll, damageModifier, skill, type);
+
+    public class Orc(ISkill? skill = null, int baseHp = 15, int roll = 12, int damageModifier = 3, string type = "Orc") : Monster(baseHp, roll, damageModifier, skill, type)
     {
+        public override void Attack(Combatant opponent, List<Combatant>? party = null)
+        {
 
-    }
-
-    public class Orc : Monster
-    {
-
+        }
     }
 }
 
-
-// class Dark : public Warrior
-//{
-//public:
-//	Dark(int HP, int(*roll)(), int bonus, Skill * skill, String type) : Warrior(HP, roll, bonus, skill, type) { }
-
-//virtual ostream &print(ostream & out) const override
-//	{
-//		out << "      ";
-//return Warrior::print(out);
-//	}
-//};
 // class Orc : public Dark
 //{
 //    const static int HP = 15;

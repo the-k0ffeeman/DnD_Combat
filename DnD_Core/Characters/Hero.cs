@@ -1,40 +1,17 @@
 ﻿namespace DnD_Combat.Core
 {
-    public class Hero : Combatant
-    {
-    }
+    public abstract class Hero(int level, int baseHp, int increase, int roll, int damageModifier, ISkill? skill, string type) : Combatant(level, baseHp, increase, roll, damageModifier, skill, type);
 
-    public class Fighter : Hero
+    public class Fighter(int level, ISkill? skill = null, int baseHp = 12, int increase = 8, int roll = 8, int damageModifier = 3, string type = "Fighter") : Hero(level, baseHp, increase, roll, damageModifier, skill, type)
     {
+        public override void Attack(Combatant opponent, List<Combatant>? party = null)
+        {
 
+        }
     }
 }
 
-//class Light : public Warrior
-//{
-//protected:
-//	int level = 1;
-
-//public:
-//	Light(int lvl, int baseHP, int increase, int(*roll)(), int bonus, Skill * skill, String type) : Warrior(lvl, baseHP, increase, roll, bonus, skill, type) { level = lvl; }
-
-//virtual int getLevel() const final override { return level; }
-
-//	virtual ostream &print(ostream & out) const override
-//	{
-//		out << "LVL " << level << ".";
-//return Warrior::print(out);
-//	}
-//};
 //class Fighter : public Light
-//{
-//    const static int baseHP = 12;
-//    const static int increase = 8;
-//    const static int bonus = 3;
-
-//public:
-//	Fighter(int lvl, Skill * skill = nullptr, String type = "Fighter") : Light(lvl, baseHP, increase, d8, bonus, skill, type) { }
-
 //virtual void attack(Warrior* w, Array<Light*>* party) override
 
 //    {
