@@ -1,12 +1,14 @@
 ﻿namespace DnD_Combat.Core
 {
-    public abstract class Monster(int baseHp, int roll, int damageModifier, ISkill? skill, string type) : Combatant(1, baseHp, 0, roll, damageModifier, skill, type);
+    public abstract class Monster(int baseHp, int roll, int damageModifier, ISkill? skill, string type) :
+        Combatant(1, baseHp, 0, roll, damageModifier, skill, type, null);
 
-    public class Orc(ISkill? skill = null, int baseHp = 15, int roll = 12, int damageModifier = 3, string type = "Orc") : Monster(baseHp, roll, damageModifier, skill, type)
+    public class Orc(ISkill? skill = null, int baseHp = 15, int roll = 12, int damageModifier = 3, string type = "Orc") :
+        Monster(baseHp, roll, damageModifier, skill, type)
     {
-        public override void Attack(Combatant opponent, List<Combatant>? party = null)
+        public override int Attack(Combatant opponent, List<Combatant>? party = null)
         {
-
+            return 0;
         }
     }
 }

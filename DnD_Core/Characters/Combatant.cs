@@ -10,14 +10,15 @@
     /// <param name="damageModifier">The fixed value added to the damage roll.</param>
     /// <param name="skill">The combatant's skill, if any.</param>
     /// <param name="type">The combatant's type, such as Fighter or Orc.</param>
-    public abstract class Combatant(int level, int baseHp, int increase, int roll, int damageModifier, ISkill? skill, string type)
+    public abstract class Combatant(int level, int baseHp, int increase, int roll, int damageModifier, ISkill? skill, string type, string? weapon)
     {
-        public string Type { get; } = type;
-        public    int MaxHp { get; } = baseHp + (increase * (level - 1));
-        public    int CurrentHp { get; private set; } = baseHp + (increase * (level - 1));
-        public    int DiceRoll { get; } = roll;
-        public    int Level { get; private set; } = level;
-        readonly  int damageModifier = damageModifier;
+        public  string Type { get; } = type;
+        public     int MaxHp { get; } = baseHp + (increase * (level - 1));
+        public     int CurrentHp { get; private set; } = baseHp + (increase * (level - 1));
+        public     int DiceRoll { get; } = roll;
+        public     int Level { get; private set; } = level;
+        readonly   int damageModifier = damageModifier;
+        public string? Weapon { get; } = weapon;
         public ISkill? Skill { get; } = skill;
         bool skillUsed = false;
 
@@ -46,6 +47,6 @@
         public void UseSkill()   { skillUsed = true; }
         public void ResetSkill() { skillUsed = false; }
 
-        public abstract void Attack(Combatant opponent, List<Combatant>? party = null);
+        public abstract int Attack(Combatant opponent, List<Combatant>? party = null);
     }
 }

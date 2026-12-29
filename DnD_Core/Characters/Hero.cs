@@ -1,40 +1,20 @@
 ﻿namespace DnD_Combat.Core
 {
-    public abstract class Hero(int level, int baseHp, int increase, int roll, int damageModifier, ISkill? skill, string type) : Combatant(level, baseHp, increase, roll, damageModifier, skill, type);
+    public abstract class Hero(int level, int baseHp, int increase, int roll, int damageModifier, ISkill? skill, string type, string weapon) :
+        Combatant(level, baseHp, increase, roll, damageModifier, skill, type, weapon);
 
-    public class Fighter(int level, ISkill? skill = null, int baseHp = 12, int increase = 8, int roll = 8, int damageModifier = 3, string type = "Fighter") : Hero(level, baseHp, increase, roll, damageModifier, skill, type)
+    public class Fighter(int level, ISkill? skill = null, int baseHp = 12, int increase = 8, int roll = 8, int damageModifier = 3, string type = "Fighter", string weapon = "Longsword") :
+        Hero(level, baseHp, increase, roll, damageModifier, skill, type, weapon)
     {
-        public override void Attack(Combatant opponent, List<Combatant>? party = null)
+        public override int Attack(Combatant opponent, List<Combatant>? party = null)
         {
-
+            int DMG = GetDamage(), hit = opponent.CurrentHp - DMG;
+            opponent.SetHp((hit <= 0) ? 0 : hit);
+            return DMG;
         }
     }
 }
 
-//class Fighter : public Light
-//virtual void attack(Warrior* w, Array<Light*>* party) override
-
-//    {
-//    SetColor(Green, Black); cout << "Fighter (HP: " << this->getHP() << ")"; SetColor(White, Black);
-//    cout << " is attacking "; SetColor(LightBlue, Black);
-//    cout << w->getType() << " (HP: " << w->getHP() << ")"; SetColor(White, Black);
-//    cout << " with a Longsword!\n";
-
-//    cout << "[A]ttack   [S]kill\n"; bool action = false;
-
-//		while (!action)
-
-//        {
-//        int key = _getch();
-//        if (key == 'a' || key == 'A')
-//        {
-//            int DMG = getDamage(), hit = w->getHP() - DMG;
-//            (hit <= 0) ? w->setHP(0) : w->setHP(hit);
-
-//            cout << "Damage rolled: "; SetColor(LightRed, Black);
-//            cout << "-" << DMG << endl; SetColor(White, Black);
-//            action = true;
-//        }
 //        else if (key == 's' || key == 'S')
 //        {
 //            if (skill && skillUsed == false)

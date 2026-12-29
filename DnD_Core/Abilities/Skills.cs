@@ -2,6 +2,8 @@
 {
     public interface ISkill
     {
+        public string Name { get; }
+
         /// <summary>
         /// Applies the effect of this skill.
         /// </summary>
@@ -11,12 +13,17 @@
         int Execute(Combatant user, Combatant? target = null, Combatant? ally = null);
     }
 
-    public class SecondWind : ISkill
+    public interface IHeal;
+    public interface IDamage;
+
+    public class SecondWind : ISkill, IHeal
     {
+        public string Name { get; } = "Second Wind";
+
         public virtual int Execute(Combatant user, Combatant? target = null, Combatant? ally = null)
         {
             if (user.IsSkillUsed)
-                return -1;
+                throw new Exception();
             user.UseSkill();
 
             int oldHp = user.CurrentHp, newHp = oldHp + Dice.Roll(10) + user.Level;
