@@ -14,20 +14,16 @@ namespace DnD_Combat.ConsoleApp
             Console.BackgroundColor = ConsoleSettings.Background;
             Console.ForegroundColor = ConsoleSettings.Default;
             Console.CursorVisible = false;
-            //Console.SetWindowSize(30, 15);
-            //Console.SetBufferSize(30, 15);
+            Console.SetWindowSize(63, 63);
+            Console.SetBufferSize(63, 63);
             Console.Clear();
-            //Random rnd = new();
 
-            //Console.WriteLine(Dice.Roll(20));
+            Game game = new (2, 1);
+            game.Start();
+            Combatant fighter = game.friendly[0];
+            Combatant orc = game.hostile[0];
 
-            Combatant fighter = new Fighter(1, new SecondWind());
-            Combatant orc = new Orc();
-
-            List<Combatant> heroes   = [ new Fighter(2), fighter ];
-            List<Combatant> monsters = [ new Orc(), orc ];
-
-            ConsoleRenderer.PrintParties(heroes, monsters);
+            ConsoleRenderer.PrintParties(game.friendly, game.hostile);
             ConsoleRenderer.DeclareAttack(fighter, orc);
             ConsoleRenderer.ShowActionMenu();
             ConsoleKeyInfo key = Console.ReadKey(true);
@@ -57,7 +53,7 @@ namespace DnD_Combat.ConsoleApp
                 default:
                     throw new Exception();
             }
-            ConsoleRenderer.PrintParties(heroes, monsters);
+            ConsoleRenderer.PrintParties(game.friendly, game.hostile);
 
             //ConsoleRenderer.ShowCombatant(fighter);
             //ConsoleRenderer.ShowCombatant(orc);
@@ -77,7 +73,7 @@ namespace DnD_Combat.ConsoleApp
             //    Console.WriteLine(heal);
             //}
 
-            Console.SetCursorPosition(0, 20);
+            Console.SetCursorPosition(0, 50);
         }
     }
 }

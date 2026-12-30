@@ -8,7 +8,9 @@
     {
         public override int Attack(Combatant opponent, List<Combatant>? party = null)
         {
-            return 0;
+            int DMG = GetDamage(), hit = opponent.CurrentHp - DMG;
+            opponent.SetHp((hit <= 0) ? 0 : hit);
+            return DMG;
         }
     }
 }

@@ -2,7 +2,8 @@
 {
 	public class CombatEncounter
     {
-		public CombatEncounter()
+        public bool IsFinished { get; private set; }
+        public CombatEncounter()
 		{
 		}
 	}

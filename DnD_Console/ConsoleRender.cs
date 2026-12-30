@@ -42,7 +42,7 @@ namespace DnD_Combat.ConsoleApp
                     break;
                 case Monster:
                     Console.ForegroundColor = ConsoleColor.DarkRed;
-                    Console.WriteLine("-------   MONSTERS   --------");
+                    Console.WriteLine("-------   MONSTERS   -------");
                     Console.ForegroundColor = ConsoleSettings.Monster;
                     break;
                 default:
