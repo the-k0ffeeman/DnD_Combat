@@ -14,6 +14,16 @@ namespace DnD_Combat.ConsoleApp
             };
         }
 
+        static string FormLine(int length, char symbol = ' ')
+        {
+            string line = "";
+            for (int i = 0; i < length; i++)
+            {
+                line += symbol;
+            }
+            return line;
+        }
+
         public static void ShowCombatant(Combatant combatant)
         {
             Console.ForegroundColor = ColorText(combatant);
@@ -23,7 +33,13 @@ namespace DnD_Combat.ConsoleApp
         public static void ShowCombatantShort(Combatant combatant)
         {
             Console.ForegroundColor = ColorText(combatant);
-            Console.Write($"{combatant.Type} (HP: {combatant.CurrentHp,-2}/{combatant.MaxHp,2})");
+            Console.Write($"{combatant.Type} (HP: {combatant.CurrentHp,2}/{combatant.MaxHp,2})");
+            Console.ForegroundColor = ConsoleSettings.Default;
+        }
+        public static void ShowCombatantType(Combatant combatant)
+        {
+            Console.ForegroundColor = ColorText(combatant);
+            Console.Write($"{combatant.Type}");
             Console.ForegroundColor = ConsoleSettings.Default;
         }
 
@@ -53,8 +69,41 @@ namespace DnD_Combat.ConsoleApp
                 Console.SetCursorPosition(x, y++);
                 ShowCombatant(combatant);
             }
+            Console.WriteLine("\n");
+        }
+
+        public static void ShowNewEncounter(List<Combatant> party, Combatant target, int[] turns)
+        {
+            int LineSize = target.Type.Length + 28;
+            int padding = (ConsoleSettings.WindowSize - LineSize) / 2;
+            string header = "        BATTLE ";
+            if ((ConsoleSettings.WindowSize - LineSize) % 2 == 1) { padding--; header += " "; }
+            header += "STARTED";
+
+            Console.WriteLine(FormLine(padding) + header);
+            Console.WriteLine(FormLine(padding) + FormLine(LineSize, '-'));
+            Console.Write(FormLine(padding) + "Enemy selected: ");
+            Console.ForegroundColor = ConsoleSettings.Monster;
+            ShowCombatantShort(target);
+            Console.ForegroundColor = ConsoleSettings.Default;
+            Console.WriteLine("\n");
+
+            Console.Write("Turnes for the battle rolled: ");
+            int i = 0;
+            while (i < turns.Length)
+            {
+                Combatant combatant = (turns[i] == party.Count) ? target : party[turns[i]]; i++;
+                Console.ForegroundColor = ColorText(combatant);
+                Console.Write(combatant.Type);
+                Console.ForegroundColor = ConsoleSettings.Default;
+                if (i < turns.Length)
+                {
+                    Console.Write(" -> ");
+                }
+            }
             Console.WriteLine();
         }
+
         public static void PrintParties(List<Combatant> light, List<Combatant> dark)
         {
             ShowParty(light, 0, 0);
@@ -75,9 +124,9 @@ namespace DnD_Combat.ConsoleApp
 
         public static void NormalAttack(Combatant attacker, Combatant target)
         {
-            ShowCombatantShort(attacker);
+            ShowCombatantType(attacker);
             Console.Write($" used {attacker.Weapon} on ");
-            ShowCombatantShort(target);
+            ShowCombatantType(target);
             Console.WriteLine();
         }
         public static void SkillAttack(Combatant attacker, Combatant target)
@@ -87,11 +136,11 @@ namespace DnD_Combat.ConsoleApp
             {
                 case IDamage:
                     Console.ForegroundColor = ColorText(target);
-                    ShowCombatantShort(target);
+                    ShowCombatantType(target);
                     break;
                 case IHeal:
                     Console.ForegroundColor = ColorText(attacker);
-                    ShowCombatantShort(attacker);
+                    ShowCombatantType(attacker);
                     break;
                 default:
                     break;

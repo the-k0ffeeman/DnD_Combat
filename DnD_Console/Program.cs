@@ -14,36 +14,44 @@ namespace DnD_Combat.ConsoleApp
             Console.BackgroundColor = ConsoleSettings.Background;
             Console.ForegroundColor = ConsoleSettings.Default;
             Console.CursorVisible = false;
-            Console.SetWindowSize(63, 63);
-            Console.SetBufferSize(63, 63);
+            Console.SetWindowSize(ConsoleSettings.WindowSize, 63);
+            Console.SetBufferSize(ConsoleSettings.WindowSize, 63);
             Console.Clear();
 
             Game game = new (2, 1);
             game.Start();
-            Combatant fighter = game.friendly[0];
-            Combatant orc = game.hostile[0];
 
             ConsoleRenderer.PrintParties(game.friendly, game.hostile);
-            ConsoleRenderer.DeclareAttack(fighter, orc);
+            (Combatant target, int[] turns) = CombatEncounter.StartEncounter(game.friendly, game.hostile);
+            ConsoleRenderer.ShowNewEncounter(game.friendly, target, turns);
+            ConsoleRenderer.DeclareAttack(game.friendly[turns[0]], target);
             ConsoleRenderer.ShowActionMenu();
+            Combatant fighter = game.friendly[turns[0]];
             ConsoleKeyInfo key = Console.ReadKey(true);
-            switch (key.Key)
+            CombatEncounter.CombatAction action = key.Key switch
             {
-                case ConsoleKey.A:
-                    ConsoleRenderer.NormalAttack(fighter, orc);
-                    ConsoleRenderer.ShowDamage(fighter.Attack(orc));
+                ConsoleKey.A => CombatEncounter.CombatAction.Attack,
+                ConsoleKey.S => CombatEncounter.CombatAction.Skill,
+                _ => throw new ArgumentException("Wrong key pressed.")
+            };
+            int result = CombatEncounter.SingleRun(fighter, target, action);
+            switch (action)
+            {
+                case CombatEncounter.CombatAction.Attack:
+                    ConsoleRenderer.NormalAttack(fighter, target);
+                    ConsoleRenderer.ShowDamage(result);
                     break;
-                case ConsoleKey.S:
+                case CombatEncounter.CombatAction.Skill:
                     if (fighter.Skill != null)
                     {
-                        ConsoleRenderer.SkillAttack(fighter, orc);
+                        ConsoleRenderer.SkillAttack(fighter, target);
                         switch (fighter.Skill)
                         {
                             case IDamage:
-                                ConsoleRenderer.ShowDamage(fighter.Skill.Execute(orc));
+                                ConsoleRenderer.ShowDamage(result);
                                 break;
                             case IHeal:
-                                ConsoleRenderer.ShowHeal(fighter.Skill.Execute(fighter));
+                                ConsoleRenderer.ShowHeal(result);
                                 break;
                             default:
                                 break;
@@ -51,27 +59,10 @@ namespace DnD_Combat.ConsoleApp
                     }
                     break;
                 default:
-                    throw new Exception();
+                    Console.WriteLine("Wrong key pressed. Try again.");
+                    break;
             }
             ConsoleRenderer.PrintParties(game.friendly, game.hostile);
-
-            //ConsoleRenderer.ShowCombatant(fighter);
-            //ConsoleRenderer.ShowCombatant(orc);
-            //ConsoleRenderer.ShowActionMenu();
-
-            //ConsoleKey key = Console.ReadKey(true).Key;
-
-            //if (key == ConsoleKey.A)
-            //{
-            //    int damage = fighter.Attack(orc);
-            //    ConsoleRenderer.ShowAttack(damage);
-            //    ConsoleRenderer.ShowCombatant(orc);
-            //}
-            //else if (key == ConsoleKey.S && fighter.Skill != null)
-            //{
-            //    int heal = fighter.Skill.Execute(fighter);
-            //    Console.WriteLine(heal);
-            //}
 
             Console.SetCursorPosition(0, 50);
         }

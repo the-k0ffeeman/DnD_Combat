@@ -2,11 +2,79 @@
 {
 	public class CombatEncounter
     {
+        public enum CombatAction
+        {
+            Attack, Skill
+        }
+
         public bool IsFinished { get; private set; }
-        public CombatEncounter()
+
+		public static (Combatant target, int[] turns) StartEncounter(List<Combatant> friendly, List<Combatant> hostile)
 		{
+            int[] turns = new int[friendly.Count + 1];
+
+            for (int i = 0; i < turns.Length; i++)
+            {
+                turns[i] = i;
+            }
+
+            Random.Shared.Shuffle(turns);
+
+            return (hostile[Dice.Roll(hostile.Count) - 1], turns);
 		}
-	}
+
+        public static int SingleRun(Combatant attacker, Combatant target, CombatAction action)
+		{
+            if (attacker is Hero)
+            {
+                switch (action)
+                {
+                    case CombatAction.Attack:
+                        return attacker.Attack(target);
+                    case CombatAction.Skill:
+                        if (attacker.Skill != null)
+                        {
+                            return attacker.Skill switch
+                            {
+                                IDamage => attacker.Skill.Execute(attacker, target),
+                                IHeal => attacker.Skill.Execute(attacker),
+                                _ => throw new Exception(),
+                            };
+                        }
+                        else
+                        {
+                            throw new InvalidOperationException("Attacker has no skill.");
+                        }
+                    default:
+                        throw new ArgumentException("Wrong key pressed. Try again.");
+                }
+            }
+            else
+            {
+                switch(Dice.Roll(4))
+                {
+                    case 2: case 4:
+                        if (attacker.Skill != null)
+                        {
+                            return attacker.Skill switch
+                            {
+                                IDamage => attacker.Skill.Execute(attacker, target),
+                                IHeal => attacker.Skill.Execute(attacker),
+                                _ => throw new Exception(),
+                            };
+                        }
+                        else
+                        {
+                            throw new InvalidOperationException("Attacker has no skill.");
+                        }
+                    case 1: case 3:
+                        return attacker.Attack(target);
+                }
+            }
+
+            throw new Exception();
+        }
+    }
 }
 // class Battle
 //{

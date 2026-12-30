@@ -9,5 +9,6 @@
         public const ConsoleColor Damage = ConsoleColor.Red;
         public const ConsoleColor Heal = ConsoleColor.Green;
         public const int RightColumn = 35;
+        public const int WindowSize = 63;
     }
 }

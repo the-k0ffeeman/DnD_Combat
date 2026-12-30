@@ -23,7 +23,7 @@
         public virtual int Execute(Combatant user, Combatant? target = null, Combatant? ally = null)
         {
             if (user.IsSkillUsed)
-                throw new Exception();
+                throw new Exception("The skill was used. Skip.");
             user.UseSkill();
 
             int oldHp = user.CurrentHp, newHp = oldHp + Dice.Roll(10) + user.Level;
