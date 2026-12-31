@@ -3,176 +3,30 @@
     public abstract class Hero(int level, int baseHp, int increase, int roll, int damageModifier, ISkill? skill, string type, string weapon) :
         Combatant(level, baseHp, increase, roll, damageModifier, skill, type, weapon);
 
-    public class Fighter(int level, ISkill? skill = null, int baseHp = 12, int increase = 8, int roll = 8, int damageModifier = 3, string type = "Fighter", string weapon = "Longsword") :
-        Hero(level, baseHp, increase, roll, damageModifier, skill, type, weapon)
-    {
-        public override int Attack(Combatant opponent, List<Combatant>? party = null)
-        {
-            int DMG = GetDamage(), hit = opponent.CurrentHp - DMG;
-            opponent.SetHp((hit <= 0) ? 0 : hit);
+    public class Fighter(int level, ISkill? skill = null,
+                         int baseHp = 12,
+                         int increase = 8,
+                         int roll = 8,
+                         int damageModifier = 3,
+                         string type = "Fighter",
+                         string weapon = "Longsword") :
+                         Hero(level, baseHp, increase, roll, damageModifier, skill, type, weapon);
 
-            if (opponent.CurrentHp == 0)
-                opponent.Deck();
+    public class  Ranger(int level, ISkill? skill = null,
+                         int baseHp = 12,
+                         int increase = 8,
+                         int roll = 8,
+                         int damageModifier = 3,
+                         string type = "Ranger",
+                         string weapon = "Longbow") :
+                         Hero(level, baseHp, increase, roll, damageModifier, skill, type, weapon);
 
-            return DMG;
-        }
-    }
+    public class  Wizard(int level, ISkill? skill = null,
+                         int baseHp = 8,
+                         int increase = 6,
+                         int roll = 10,
+                         int damageModifier = 0,
+                         string type = "Wizard",
+                         string weapon = "Fire Bolt") :
+                         Hero(level, baseHp, increase, roll, damageModifier, skill, type, weapon);
 }
-
-//        else if (key == 's' || key == 'S')
-//        {
-//            if (skill && skillUsed == false)
-//            {
-//                if (getHP() < getMaxHP())
-//                {
-//                    skill->execute(this, w);
-//                    action = true;
-//                    useSkill();
-//                }
-//                else
-//                {
-//                    cout << "Fighter is at full health.\n";
-//                }
-//            }
-//            else
-//            {
-//                cout << "No skill availiable\n";
-//            }
-//        }
-//    }
-//}
-
-//virtual ostream &print(ostream & out) const override
-//	{
-//		out << "Fighter";
-//return Light::print(out);
-//	}
-//};
-//class Ranger : public Light
-//{
-//	const static int baseHP = 12;
-//const static int increase = 8;
-//const static int bonus = 3;
-
-//public:
-//	Ranger(int lvl, Skill * skill = nullptr, String type = "Ranger") : Light(lvl, baseHP, increase, d8, bonus, skill, type) { }
-
-//virtual void attack(Warrior* w, Array<Light*>* party) override
-
-//    {
-//    SetColor(Green, Black); cout << "Ranger (HP: " << this->getHP() << ")"; SetColor(White, Black);
-//    cout << " is attacking "; SetColor(LightBlue, Black);
-//    cout << w->getType() << " (HP: " << w->getHP() << ")"; SetColor(White, Black);
-//    cout << " with a Longbow!\n";
-
-//    cout << "[A]ttack   [S]kill\n"; bool action = false;
-
-//		while (!action)
-
-//        {
-//        int key = _getch();
-//        if (key == 'a' || key == 'A')
-//        {
-//            int DMG = getDamage(), hit = w->getHP() - DMG;
-//            (hit <= 0) ? w->setHP(0) : w->setHP(hit);
-
-//            cout << "Damage rolled: "; SetColor(LightRed, Black);
-//            cout << "-" << DMG << endl; SetColor(White, Black);
-//            action = true;
-//        }
-//        else if (key == 's' || key == 'S')
-//        {
-//            if (skill && skillUsed == false)
-//            {
-//                Array<Light*> injured;
-
-//                for (int i = 0; i < party->getSize(); ++i)
-//                {
-//                    Light* member = (*party)[i];
-
-//                    if (member->getHP() > 0 && member->getHP() < member->getMaxHP())
-//                    {
-//                        injured.add(member);
-//                    }
-//                }
-
-//                if (injured.getSize() == 0)
-//                {
-//                    cout << "No living allies need healing.\n";
-//                }
-//                else
-//                {
-//                    Light* you = injured[rand() % injured.getSize()];
-//                    skill->execute(this, w, you);
-//                    useSkill();
-//                    action = true;
-//                }
-//            }
-//            else
-//            {
-//                cout << "No skill availiable\n";
-//            }
-//        }
-//    }
-//}
-
-//virtual ostream &print(ostream & out) const override
-//	{
-//		out << "Ranger";
-//return Light::print(out);
-//	}
-//};
-//class Wizard : public Light
-//{
-//	const static int baseHP = 8;
-//const static int increase = 6;
-//const static int bonus = 0;
-
-//public:
-//	Wizard(int lvl, Skill * skill = nullptr, String type = "Wizard") : Light(lvl, baseHP, increase, d10, bonus, skill, type) { }
-
-//virtual void attack(Warrior* w, Array<Light*>* party) override
-
-//    {
-//    SetColor(Green, Black); cout << "Wizard (HP: " << this->getHP() << ")"; SetColor(White, Black);
-//    cout << " is attacking "; SetColor(LightBlue, Black);
-//    cout << w->getType() << " (HP: " << w->getHP() << ")"; SetColor(White, Black);
-//    cout << " with a Fire Bolt!\n";
-
-//    cout << "[A]ttack   [S]kill\n"; bool action = false;
-
-//		while (!action)
-
-//        {
-//        int key = _getch();
-//        if (key == 'a' || key == 'A')
-//        {
-//            int DMG = getDamage(), hit = w->getHP() - DMG;
-//            (hit <= 0) ? w->setHP(0) : w->setHP(hit);
-
-//            cout << "Damage rolled: "; SetColor(LightRed, Black);
-//            cout << "-" << DMG << endl; SetColor(White, Black);
-//            action = true;
-//        }
-//        else if (key == 's' || key == 'S')
-//        {
-//            if (skill && skillUsed == false)
-//            {
-//                skill->execute(this, w);
-//                action = true;
-//                useSkill();
-//            }
-//            else
-//            {
-//                cout << "No skill availiable\n";
-//            }
-//        }
-//    }
-//}
-
-//virtual ostream &print(ostream & out) const override
-//	{
-//		out << "Wizard";
-//return Light::print(out);
-//	}
-//};

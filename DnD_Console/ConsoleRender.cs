@@ -14,7 +14,7 @@ namespace DnD_Combat.ConsoleApp
             };
         }
 
-        static string FormLine(int length, char symbol = ' ') => new string(symbol, length);
+        static string FormLine(int length, char symbol = ' ') => new(symbol, length);
 
         public static void ShowEvent(Combatant? combatant, string the_event)
         {

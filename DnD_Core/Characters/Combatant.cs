@@ -14,15 +14,15 @@ namespace DnD_Combat.Core
     /// <param name="type">The combatant's type, such as Fighter or Orc.</param>
     public abstract class Combatant(int level, int baseHp, int increase, int roll, int damageModifier, ISkill? skill, string type, string? weapon, CombatantStatus status = CombatantStatus.Active)
     {
-        public  string Type { get; } = type;
+        public          string Type { get; } = type;
         public CombatantStatus Status { get; private set; } = status;
-        public     int MaxHp { get; } = baseHp + (increase * (level - 1));
-        public     int CurrentHp { get; private set; } = baseHp + (increase * (level - 1));
-        public     int DiceRoll { get; } = roll;
-        public     int Level { get; private set; } = level;
-        readonly   int damageModifier = damageModifier;
-        public string? Weapon { get; } = weapon;
-        public ISkill? Skill { get; } = skill;
+        public             int MaxHp { get; } = baseHp + (increase * (level - 1));
+        public             int CurrentHp { get; private set; } = baseHp + (increase * (level - 1));
+        public             int DiceRoll { get; } = roll;
+        public             int Level { get; private set; } = level;
+        readonly           int damageModifier = damageModifier;
+        public         string? Weapon { get; } = weapon;
+        public         ISkill? Skill { get; } = skill;
         bool skillUsed = false;
 
         /// <summary>
@@ -40,9 +40,9 @@ namespace DnD_Combat.Core
             CurrentHp = newHp;
         }
 
-        public void Deck()   { Status = CombatantStatus.Unconscious; }
-        public void Revive() { Status = CombatantStatus.Active; }
-        public void Knock()  { Status = CombatantStatus.Dead; }
+        public void SetUnconcious() { Status = CombatantStatus.Unconscious; }
+        public void        Revive() { Status = CombatantStatus.Active; }
+        public void       SetDead() { Status = CombatantStatus.Dead; }
 
         /// <summary>
         /// Rolls the combatant's damage dice and adds the damage modifier.
@@ -54,6 +54,15 @@ namespace DnD_Combat.Core
         public void UseSkill()   { skillUsed = true; }
         public void ResetSkill() { skillUsed = false; }
 
-        public abstract int Attack(Combatant opponent, List<Combatant>? party = null);
+        public virtual int Attack(Combatant opponent)
+        {
+            int damage = GetDamage();
+            opponent.SetHp(Math.Max(0, opponent.CurrentHp - damage));
+
+            if (opponent.CurrentHp == 0)
+                opponent.SetUnconcious();
+
+            return damage;
+        }
     }
 }
