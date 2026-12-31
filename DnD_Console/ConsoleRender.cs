@@ -14,14 +14,45 @@ namespace DnD_Combat.ConsoleApp
             };
         }
 
-        static string FormLine(int length, char symbol = ' ')
+        static string FormLine(int length, char symbol = ' ') => new string(symbol, length);
+
+        public static void ShowEvent(Combatant? combatant, string the_event)
         {
-            string line = "";
-            for (int i = 0; i < length; i++)
+            int lineSize = ((the_event == "STARTED")) ? combatant!.Type.Length + 28 : 31;
+
+            int availableWidth = ConsoleSettings.WindowSize - 2 * ConsoleSettings.WindowSide;
+            int padding = ConsoleSettings.WindowSide + (availableWidth - lineSize) / 2;
+
+            string header = $"BATTLE {the_event}";
+            int centered = (lineSize - header.Length) / 2;
+
+            Console.WriteLine(FormLine(padding) + FormLine(centered) + header);
+            Console.WriteLine(FormLine(padding) + FormLine(lineSize, '-'));
+
+            if (the_event == "STARTED")
             {
-                line += symbol;
+                Console.Write(FormLine(padding) + "Enemy selected: ");
+                Console.ForegroundColor = ConsoleSettings.Monster;
+                ShowCombatantShort(combatant!);
             }
-            return line;
+            else
+            {
+                string message = combatant is Hero ? "YOU LOST!" : "YOU  WON!";
+                centered = (lineSize - message.Length) / 2;
+
+                Console.ForegroundColor = (combatant is Hero) ? ConsoleSettings.Lose : ConsoleSettings.Win;
+                Console.Write(FormLine(padding) + FormLine(centered) + message);
+            }
+            
+            Console.ForegroundColor = ConsoleSettings.Default;
+            Console.WriteLine("\n");
+        }
+
+        public static void WriteMessage(string message)
+        {
+            Console.ForegroundColor = ConsoleSettings.Message;
+            Console.WriteLine("\n" + FormLine(ConsoleSettings.WindowSide) + message);
+            Console.ForegroundColor = ConsoleSettings.Default;
         }
 
         public static void ShowCombatant(Combatant combatant)
@@ -42,11 +73,28 @@ namespace DnD_Combat.ConsoleApp
             Console.Write($"{combatant.Type}");
             Console.ForegroundColor = ConsoleSettings.Default;
         }
+        public static void ShowFallen(Combatant combatant)
+        {
+            Console.ForegroundColor = combatant switch
+            {
+                Hero => ConsoleColor.Magenta,
+                Monster => ConsoleColor.DarkGreen,
+                _ => ConsoleSettings.Default,
+            };
+            Console.WriteLine($"{FormLine(ConsoleSettings.WindowSide) + combatant.Type} was defeated!");
+            Console.ForegroundColor = ConsoleSettings.Default;
+        }
 
         public static void ShowParty(List<Combatant> party, int x = -1, int y = -1)
         {
             if (x == -1) x = Console.GetCursorPosition().Left;
             if (y == -1) y = Console.GetCursorPosition().Top;
+
+            for (int i = 0; i <= party.Count+1; i++)
+            {
+                Console.SetCursorPosition(x, y+i);
+                Console.Write(new string(' ', 28));
+            }
 
             Console.SetCursorPosition(x, y++);
             switch (party[0])
@@ -72,31 +120,17 @@ namespace DnD_Combat.ConsoleApp
             Console.WriteLine("\n");
         }
 
-        public static void ShowNewEncounter(List<Combatant> party, Combatant target, int[] turns)
+        public static void ShowNewEncounter(Combatant target, List<Combatant> turns)
         {
-            int LineSize = target.Type.Length + 28;
-            int padding = (ConsoleSettings.WindowSize - LineSize) / 2;
-            string header = "        BATTLE ";
-            if ((ConsoleSettings.WindowSize - LineSize) % 2 == 1) { padding--; header += " "; }
-            header += "STARTED";
+            ShowEvent(target, "STARTED");
 
-            Console.WriteLine(FormLine(padding) + header);
-            Console.WriteLine(FormLine(padding) + FormLine(LineSize, '-'));
-            Console.Write(FormLine(padding) + "Enemy selected: ");
-            Console.ForegroundColor = ConsoleSettings.Monster;
-            ShowCombatantShort(target);
-            Console.ForegroundColor = ConsoleSettings.Default;
-            Console.WriteLine("\n");
-
-            Console.Write("Turnes for the battle rolled: ");
-            int i = 0;
-            while (i < turns.Length)
+            Console.Write(FormLine(ConsoleSettings.WindowSide) + "Turnes for the battle rolled: ");
+            foreach (Combatant combatant in turns)
             {
-                Combatant combatant = (turns[i] == party.Count) ? target : party[turns[i]]; i++;
                 Console.ForegroundColor = ColorText(combatant);
                 Console.Write(combatant.Type);
                 Console.ForegroundColor = ConsoleSettings.Default;
-                if (i < turns.Length)
+                if (combatant != turns.Last())
                 {
                     Console.Write(" -> ");
                 }
@@ -104,14 +138,15 @@ namespace DnD_Combat.ConsoleApp
             Console.WriteLine();
         }
 
-        public static void PrintParties(List<Combatant> light, List<Combatant> dark)
+        public static void PrintParties(List<Combatant> friendly, List<Combatant> hostile)
         {
-            ShowParty(light, 0, 0);
-            ShowParty(dark, ConsoleSettings.RightColumn, 0);
+            ShowParty(friendly, ConsoleSettings.WindowSide, 1);
+            ShowParty(hostile, ConsoleSettings.WindowSide + ConsoleSettings.RightColumn, 1);
         }
 
         public static void DeclareAttack(Combatant attacker, Combatant target)
         {
+            Console.Write("\n" + FormLine(ConsoleSettings.WindowSide));
             ShowCombatantShort(attacker);
             Console.Write(" is attacking ");
             ShowCombatantShort(target);
@@ -119,11 +154,12 @@ namespace DnD_Combat.ConsoleApp
         }
         public static void ShowActionMenu()
         {
-            Console.WriteLine("[A]ttack  [S]kill");
+            Console.WriteLine(FormLine(ConsoleSettings.WindowSide) + "  [A]ttack  [S]kill");
         }
 
         public static void NormalAttack(Combatant attacker, Combatant target)
         {
+            Console.Write("\n" + FormLine(ConsoleSettings.WindowSide));
             ShowCombatantType(attacker);
             Console.Write($" used {attacker.Weapon} on ");
             ShowCombatantType(target);
@@ -131,7 +167,7 @@ namespace DnD_Combat.ConsoleApp
         }
         public static void SkillAttack(Combatant attacker, Combatant target)
         {
-            Console.Write($"Cast {attacker.Skill?.Name} -> ");
+            Console.Write($"{FormLine(ConsoleSettings.WindowSide)}Cast {attacker.Skill?.Name} -> ");
             switch (attacker.Skill)
             {
                 case IDamage:
@@ -150,17 +186,31 @@ namespace DnD_Combat.ConsoleApp
 
         public static void ShowDamage(int damage)
         {
-            Console.Write("Damage rolled: ");
+            Console.Write(FormLine(ConsoleSettings.WindowSide) + "Damage rolled: ");
             Console.ForegroundColor = ConsoleSettings.Damage;
             Console.WriteLine($"-{damage}");
             Console.ForegroundColor = ConsoleSettings.Default;
         }
         public static void ShowHeal(int heal)
         {
-            Console.Write("Health restored: ");
+            Console.Write(FormLine(ConsoleSettings.WindowSide) + "Health restored: ");
             Console.ForegroundColor = ConsoleSettings.Heal;
             Console.WriteLine($"+{heal}");
             Console.ForegroundColor = ConsoleSettings.Default;
         }
     }
 }
+//    system("cls");
+//    if (lights.getSize() == 0)
+//    {
+//        SetColor(Red, Black); SetCursor(34, 5);
+//        cout << "YOU DIED"; SetColor(DarkGray, Black); SetCursor(0, 11);
+//    }
+//    else
+//    {
+//        SetCursor(30, 5);
+//        cout << "MISSION COMPLETE"; SetColor(Yellow, Black); SetCursor(34, 6);
+//        cout << "respect+"; SetColor(DarkGray, Black); SetCursor(0, 11);
+//    }
+//}
+//};

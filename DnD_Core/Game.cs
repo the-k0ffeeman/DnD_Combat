@@ -6,6 +6,7 @@ namespace DnD_Combat.Core
     {
         public readonly List<Combatant> friendly = new(friendlyPartySize);
         public readonly List<Combatant> hostile = new(hostilePartySize);
+        public bool IsFinished { set; get; }
 
         public void Start()
         {
@@ -16,7 +17,7 @@ namespace DnD_Combat.Core
 
             for (int i = 0; i < hostilePartySize; i++)
             {
-                hostile.Add(new Orc());
+                hostile.Add(new Orc(new AggressiveCharge()));
             }
         }
     }

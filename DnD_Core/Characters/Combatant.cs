@@ -1,4 +1,6 @@
-﻿namespace DnD_Combat.Core
+﻿using static DnD_Combat.Core.CombatEncounter;
+
+namespace DnD_Combat.Core
 {
     /// <summary>
     /// Represents a combatant and its shared combat characteristics.
@@ -10,9 +12,10 @@
     /// <param name="damageModifier">The fixed value added to the damage roll.</param>
     /// <param name="skill">The combatant's skill, if any.</param>
     /// <param name="type">The combatant's type, such as Fighter or Orc.</param>
-    public abstract class Combatant(int level, int baseHp, int increase, int roll, int damageModifier, ISkill? skill, string type, string? weapon)
+    public abstract class Combatant(int level, int baseHp, int increase, int roll, int damageModifier, ISkill? skill, string type, string? weapon, CombatantStatus status = CombatantStatus.Active)
     {
         public  string Type { get; } = type;
+        public CombatantStatus Status { get; private set; } = status;
         public     int MaxHp { get; } = baseHp + (increase * (level - 1));
         public     int CurrentHp { get; private set; } = baseHp + (increase * (level - 1));
         public     int DiceRoll { get; } = roll;
@@ -36,6 +39,10 @@
 
             CurrentHp = newHp;
         }
+
+        public void Deck()   { Status = CombatantStatus.Unconscious; }
+        public void Revive() { Status = CombatantStatus.Active; }
+        public void Knock()  { Status = CombatantStatus.Dead; }
 
         /// <summary>
         /// Rolls the combatant's damage dice and adds the damage modifier.

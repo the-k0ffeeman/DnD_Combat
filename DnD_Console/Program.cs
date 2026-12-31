@@ -18,53 +18,107 @@ namespace DnD_Combat.ConsoleApp
             Console.SetBufferSize(ConsoleSettings.WindowSize, 63);
             Console.Clear();
 
-            Game game = new (2, 1);
+            Game game = new (2, 2);
             game.Start();
 
             ConsoleRenderer.PrintParties(game.friendly, game.hostile);
-            (Combatant target, int[] turns) = CombatEncounter.StartEncounter(game.friendly, game.hostile);
-            ConsoleRenderer.ShowNewEncounter(game.friendly, target, turns);
-            ConsoleRenderer.DeclareAttack(game.friendly[turns[0]], target);
-            ConsoleRenderer.ShowActionMenu();
-            Combatant fighter = game.friendly[turns[0]];
-            ConsoleKeyInfo key = Console.ReadKey(true);
-            CombatEncounter.CombatAction action = key.Key switch
-            {
-                ConsoleKey.A => CombatEncounter.CombatAction.Attack,
-                ConsoleKey.S => CombatEncounter.CombatAction.Skill,
-                _ => throw new ArgumentException("Wrong key pressed.")
-            };
-            int result = CombatEncounter.SingleRun(fighter, target, action);
-            switch (action)
-            {
-                case CombatEncounter.CombatAction.Attack:
-                    ConsoleRenderer.NormalAttack(fighter, target);
-                    ConsoleRenderer.ShowDamage(result);
-                    break;
-                case CombatEncounter.CombatAction.Skill:
-                    if (fighter.Skill != null)
-                    {
-                        ConsoleRenderer.SkillAttack(fighter, target);
-                        switch (fighter.Skill)
-                        {
-                            case IDamage:
-                                ConsoleRenderer.ShowDamage(result);
-                                break;
-                            case IHeal:
-                                ConsoleRenderer.ShowHeal(result);
-                                break;
-                            default:
-                                break;
-                        }
-                    }
-                    break;
-                default:
-                    Console.WriteLine("Wrong key pressed. Try again.");
-                    break;
-            }
-            ConsoleRenderer.PrintParties(game.friendly, game.hostile);
+            //while (game.IsFinished == false)
+            //{
+                (Combatant opponent, List<Combatant> turns) = CombatEncounter.StartEncounter(game.friendly, game.hostile);
+                ConsoleRenderer.ShowNewEncounter(opponent, turns);
 
-            Console.SetCursorPosition(0, 50);
+                int i = 0; Combatant? loser = null;
+                while (CombatEncounter.IsFinished == false)
+                {
+                    Combatant attacker = turns[i];
+                    if (attacker.Status != CombatEncounter.CombatantStatus.Active)
+                    {
+                        ConsoleRenderer.WriteMessage("Skipping turn of a fallen warrior.");
+                        i = (i + 1) % turns.Count;
+                        continue;
+                    }
+                    Combatant target = (turns[i] is Hero) ? opponent : game.friendly[Dice.Roll(game.friendly.Count) - 1];
+                    
+                    ConsoleRenderer.DeclareAttack(attacker, target);
+                    
+                    CombatEncounter.CombatAction action = CombatEncounter.CombatAction.NotChosen;
+                    if (attacker is Hero)
+                {
+                        ConsoleRenderer.ShowActionMenu();
+                        do
+                        {
+                            ConsoleKeyInfo key = Console.ReadKey(true);
+
+                            action = key.Key switch
+                            {
+                                ConsoleKey.A => CombatEncounter.CombatAction.Attack,
+                                ConsoleKey.S => CombatEncounter.CombatAction.Skill,
+                                _ => CombatEncounter.CombatAction.NotChosen
+                            };
+
+                            if (action == CombatEncounter.CombatAction.NotChosen)
+                            {
+                                ConsoleRenderer.WriteMessage("Wrong key pressed. Try again.");
+                            }
+                        } while (action == CombatEncounter.CombatAction.NotChosen);
+                    }
+
+                    int result = 0; CombatEncounter.CombatAction move = CombatEncounter.CombatAction.NotChosen; Combatant? fallen = null;
+                    try
+                    {
+                        (result, move, fallen) = CombatEncounter.SingleRun(attacker, target, action);
+                    }
+                    catch (InvalidOperationException ex)
+                    {
+                        ConsoleRenderer.WriteMessage(ex.Message);
+                    }
+
+                    switch (move)
+                    {
+                        case CombatEncounter.CombatAction.Attack:
+                            ConsoleRenderer.NormalAttack(attacker, target);
+                            ConsoleRenderer.ShowDamage(result);
+                            break;
+                        case CombatEncounter.CombatAction.Skill:
+                            if (attacker.Skill != null)
+                            {
+                                ConsoleRenderer.SkillAttack(attacker, target);
+                                switch (attacker.Skill)
+                                {
+                                    case IDamage:
+                                        ConsoleRenderer.ShowDamage(result);
+                                        break;
+                                    case IHeal:
+                                        ConsoleRenderer.ShowHeal(result);
+                                        break;
+                                    default:
+                                        break;
+                                }
+                            }
+                            break;
+                        default:
+                            break;
+                    }
+                    if (fallen != null)
+                    {
+                        ConsoleRenderer.ShowFallen(fallen);
+                    }
+
+                    (int left, int top) = Console.GetCursorPosition();
+                    ConsoleRenderer.PrintParties(game.friendly, game.hostile);
+                    i = (i + 1) % turns.Count;
+                    Console.SetCursorPosition(left, top);
+
+                    if (CombatEncounter.IsFinished == true)
+                    {
+                        loser = fallen!;
+                    }
+                }
+                Console.WriteLine();
+                ConsoleRenderer.ShowEvent(loser!, "ENDED");
+            //}
+
+            Console.SetCursorPosition(0, 55);
         }
     }
 }

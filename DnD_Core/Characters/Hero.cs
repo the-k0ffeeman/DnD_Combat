@@ -10,6 +10,10 @@
         {
             int DMG = GetDamage(), hit = opponent.CurrentHp - DMG;
             opponent.SetHp((hit <= 0) ? 0 : hit);
+
+            if (opponent.CurrentHp == 0)
+                opponent.Deck();
+
             return DMG;
         }
     }
