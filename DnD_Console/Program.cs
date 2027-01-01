@@ -1,5 +1,4 @@
 ﻿using DnD_Combat.Core;
-using System.ComponentModel;
 using System.Text;
 
 namespace DnD_Combat.ConsoleApp
@@ -18,12 +17,12 @@ namespace DnD_Combat.ConsoleApp
             Console.SetBufferSize(ConsoleSettings.WindowSize, 63);
             Console.Clear();
 
-            Game game = new (2, 2);
+            Game game = new (5, 5);
             game.Start();
 
             ConsoleRenderer.PrintParties(game.friendly, game.hostile);
-            //while (game.IsFinished == false)
-            //{
+            while (game.IsFinished == false)
+            {
                 (Combatant opponent, List<Combatant> turns) = CombatEncounter.StartEncounter(game.friendly, game.hostile);
                 ConsoleRenderer.ShowNewEncounter(opponent, turns);
 
@@ -111,12 +110,34 @@ namespace DnD_Combat.ConsoleApp
 
                     if (CombatEncounter.IsFinished == true)
                     {
-                        loser = fallen!;
+                        loser = fallen;
                     }
                 }
                 Console.WriteLine();
-                ConsoleRenderer.ShowEvent(loser!, "ENDED");
-            //}
+                ConsoleRenderer.ShowEvent("ENDED", loser);
+
+                List<Combatant>? winners = game.FinishGame();
+                if (winners != null)
+                {
+                    switch (winners[0])
+                    {
+                        case Hero:
+                            ConsoleRenderer.ShowEvent("Win");
+                            break;
+                        case Monster:
+                            ConsoleRenderer.ShowEvent("Lose");
+                            break;
+                        default:
+                            throw new Exception("Unknown type.");
+                    }
+                }
+                else
+                {
+                    ConsoleRenderer.ShowBattleMenu();
+                    Console.ReadKey(true);
+                    ConsoleRenderer.ClearScreen(game.friendly, game.hostile);
+                }
+            }
 
             Console.SetCursorPosition(0, 55);
         }

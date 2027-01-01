@@ -1,6 +1,4 @@
-﻿using System.ComponentModel;
-
-namespace DnD_Combat.Core
+﻿namespace DnD_Combat.Core
 {
     public interface ISkill
     {

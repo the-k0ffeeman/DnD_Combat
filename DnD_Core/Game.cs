@@ -1,6 +1,4 @@
-﻿using System.Text;
-
-namespace DnD_Combat.Core
+﻿namespace DnD_Combat.Core
 {
     public class Game(int friendlyPartySize, int hostilePartySize)
     {
@@ -19,6 +17,21 @@ namespace DnD_Combat.Core
             {
                 hostile.Add(new Orc(new AggressiveCharge()));
             }
+        }
+
+        public List<Combatant>? FinishGame()
+        {
+            if (hostile.Count == 1 && hostile[0].CurrentHp == 0)
+            {
+                IsFinished = true;
+                return friendly;
+            }
+            else if (friendly.Count == 1 && friendly[0].CurrentHp == 0)
+            {
+                IsFinished = true;
+                return hostile;
+            }
+            return null;
         }
     }
 }

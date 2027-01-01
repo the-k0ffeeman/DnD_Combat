@@ -1,6 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-
-namespace DnD_Combat.Core
+﻿namespace DnD_Combat.Core
 {
 	public class CombatEncounter
     {
