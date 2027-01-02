@@ -8,13 +8,32 @@
         /// Applies the effect of this skill.
         /// </summary>
         /// <param name="user">The combatant using the skill.</param>
-        /// <param name="target">The enemy targeted by the skill, if applicable.</param>
-        /// <param name="ally">The ally receiving support, if applicable.</param>
+        /// <param name="combatant">The enemy targeted by the skill or the ally receiving support, if applicable.</param>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when skill cannot be used.
+        /// </exception>
         int Execute(Combatant user, Combatant? combatant = null);
+
+        static void HitCheck(Combatant combatant, int hit)
+        {
+            combatant.SetHp((hit <= 0) ? 0 : hit);
+            if (combatant.CurrentHp == 0)
+                combatant.SetUnconscious();
+        }
+
+        static int HealthCheck(Combatant combatant, int newHp)
+        {
+            if (newHp > combatant.MaxHp)
+                newHp = combatant.MaxHp;
+            combatant.SetHp(newHp);
+            return newHp;
+        }
     }
 
     public interface IHeal;
     public interface IDamage;
+    public interface ITeam;
+    public interface IRevive;
 
     public class SecondWind : ISkill, IHeal
     {
@@ -23,54 +42,34 @@
         public virtual int Execute(Combatant user, Combatant? combatant = null)
         {
             if (user.IsSkillUsed)
-                throw new InvalidOperationException("The skill was used. Skip.");
+                throw new InvalidOperationException("The skill was used before.");
+            else if (user.CurrentHp == user.MaxHp)
+                throw new InvalidOperationException("No healing needed.");
             user.UseSkill();
 
             int oldHp = user.CurrentHp, newHp = oldHp + Dice.Roll(10) + user.Level;
 
-            if (newHp > user.MaxHp) 
-                newHp = user.MaxHp;
-            user.SetHp(newHp);
+            newHp = ISkill.HealthCheck(user, newHp);
 
             return newHp - oldHp;
         }
     }
 
-    public class AggressiveCharge : ISkill, IDamage
-    {
-        public string Name { get; } = "Aggressive Charge";
-
-        public virtual int Execute(Combatant user, Combatant? combatant = null)
-        {
-            if (user.IsSkillUsed)
-                throw new InvalidOperationException("The skill was used before. Skip.");
-            user.UseSkill();
-
-            int damage = Dice.Roll(6), hit = combatant!.CurrentHp - damage;
-
-            combatant.SetHp((hit <= 0) ? 0 : hit);
-            if (combatant.CurrentHp == 0)
-                combatant.SetUnconcious();
-
-            return damage;
-        }
-    };
-
-    public class CureWounds : ISkill, IHeal
+    public class CureWounds : ISkill, IHeal, ITeam
     {
         public string Name { get; } = "Cure Wounds";
 
         public virtual int Execute(Combatant user, Combatant? combatant = null)
         {
             if (user.IsSkillUsed)
-                throw new InvalidOperationException("The skill was used. Skip.");
+                throw new InvalidOperationException("The skill was used before.");
+            else if (combatant!.CurrentHp == combatant.MaxHp)
+                throw new InvalidOperationException("No healing needed.");
             user.UseSkill();
 
-            int oldHp = combatant!.CurrentHp, newHp = oldHp + Dice.Roll(8) + user.Level;
+            int oldHp = combatant.CurrentHp, newHp = oldHp + Dice.Roll(8) + user.Level;
 
-            if (newHp > combatant.MaxHp)
-                newHp = combatant.MaxHp;
-            combatant.SetHp(newHp);
+            newHp = ISkill.HealthCheck(combatant, newHp);
 
             return newHp - oldHp;
         }
@@ -83,14 +82,30 @@
         public virtual int Execute(Combatant user, Combatant? combatant = null)
         {
             if (user.IsSkillUsed)
-                throw new InvalidOperationException("The skill was used before. Skip.");
+                throw new InvalidOperationException("The skill was used before.");
             user.UseSkill();
 
             int damage = Dice.Roll(4) + Dice.Roll(4) + Dice.Roll(4) + 3, hit = combatant!.CurrentHp - damage;
 
-            combatant.SetHp((hit <= 0) ? 0 : hit);
-            if (combatant.CurrentHp == 0)
-                combatant.SetUnconcious();
+            ISkill.HitCheck(combatant, hit);
+
+            return damage;
+        }
+    };
+
+    public class AggressiveCharge : ISkill, IDamage
+    {
+        public string Name { get; } = "Aggressive Charge";
+
+        public virtual int Execute(Combatant user, Combatant? combatant = null)
+        {
+            if (user.IsSkillUsed)
+                throw new InvalidOperationException("The skill was used before.");
+            user.UseSkill();
+
+            int damage = Dice.Roll(6), hit = combatant!.CurrentHp - damage;
+
+            ISkill.HitCheck(combatant, hit);
 
             return damage;
         }
@@ -103,27 +118,25 @@
         public virtual int Execute(Combatant user, Combatant? combatant = null)
         {
             if (user.IsSkillUsed)
-                throw new InvalidOperationException("The skill was used before. Skip.");
+                throw new InvalidOperationException("The skill was used before.");
             user.UseSkill();
 
             int damage = Dice.Roll(6) + Dice.Roll(6), hit = combatant!.CurrentHp - damage;
 
-            combatant.SetHp((hit <= 0) ? 0 : hit);
-            if (combatant.CurrentHp == 0)
-                combatant.SetUnconcious();
+            ISkill.HitCheck(combatant, hit);
 
             return damage;
         }
     };
 
-    public class UndeadFortitude : ISkill, IHeal
+    public class UndeadFortitude : ISkill, IRevive
     {
         public string Name { get; } = "Undead Fortitude";
 
         public virtual int Execute(Combatant user, Combatant? combatant = null)
         {
             if (user.IsSkillUsed)
-                throw new InvalidOperationException("The skill was used. Skip.");
+                throw new InvalidOperationException("The skill was used before.");
             user.UseSkill();
 
             if (Dice.Roll(20) >= 13)

@@ -16,17 +16,17 @@ namespace DnD_Combat.ConsoleApp
 
         static string FormLine(int length, char symbol = ' ') => new(symbol, length);
 
-        public static void ShowEvent(string the_event, Combatant? combatant = null)
+        public static void ShowEvent(string eventName, Combatant? combatant = null)
         {
             if (combatant == null)
             {
-                int lineSize = ((the_event == "Win")) ? 20 : 8;
+                int lineSize = ((eventName == "Win")) ? 20 : 8;
                 int availableWidth = ConsoleSettings.WindowSize - 2 * ConsoleSettings.WindowSide;
                 int padding = ConsoleSettings.WindowSide + (availableWidth - lineSize) / 2;
 
-                if (the_event == "Win")
+                if (eventName == "Win")
                 {
-                    Console.WriteLine(FormLine(padding) + "MISSION  ACOMPLISHED");
+                    Console.WriteLine(FormLine(padding) + "MISSION ACCOMPLISHED");
                     Console.ForegroundColor = ConsoleSettings.Win;
                     Console.WriteLine(FormLine(padding) + "       respect+");
                 }
@@ -38,24 +38,24 @@ namespace DnD_Combat.ConsoleApp
             }
             else
             {
-                int lineSize = ((the_event == "STARTED")) ? combatant!.Type.Length + 28 : 31;
+                int lineSize = ((eventName == "STARTED")) ? combatant!.Type.Length + 28 : 31;
 
                 int availableWidth = ConsoleSettings.WindowSize - 2 * ConsoleSettings.WindowSide;
                 int padding = ConsoleSettings.WindowSide + (availableWidth - lineSize) / 2;
 
-                string header = $"BATTLE {the_event}";
+                string header = $"BATTLE {eventName}";
                 int centered = (lineSize - header.Length) / 2;
 
                 Console.WriteLine(FormLine(padding) + FormLine(centered) + header);
                 Console.WriteLine(FormLine(padding) + FormLine(lineSize, '-'));
 
-                if (the_event == "STARTED")
+                if (eventName == "STARTED")
                 {
                     Console.Write(FormLine(padding) + "Enemy selected: ");
                     Console.ForegroundColor = ConsoleSettings.Monster;
                     ShowCombatantShort(combatant!);
                 }
-                else if (the_event == "ENDED")
+                else if (eventName == "ENDED")
                 {
                     string message = combatant is Hero ? "YOU LOST!" : "YOU  WON!";
                     centered = (lineSize - message.Length) / 2;
@@ -109,7 +109,7 @@ namespace DnD_Combat.ConsoleApp
         {
             ShowEvent("STARTED", target);
 
-            Console.Write(FormLine(ConsoleSettings.WindowSide) + "Turnes for the battle rolled: ");
+            Console.Write(FormLine(ConsoleSettings.WindowSide) + "Turns for the battle rolled: ");
             foreach (Combatant combatant in turns)
             {
                 Console.ForegroundColor = ColorText(combatant);
@@ -196,7 +196,7 @@ namespace DnD_Combat.ConsoleApp
             ShowCombatantType(target);
             Console.WriteLine();
         }
-        public static void SkillAttack(Combatant attacker, Combatant target)
+        public static void SkillAttack(Combatant attacker, Combatant target, Combatant? ally)
         {
             Console.Write($"{FormLine(ConsoleSettings.WindowSide)}Cast {attacker.Skill?.Name} -> ");
             switch (attacker.Skill)
@@ -204,6 +204,10 @@ namespace DnD_Combat.ConsoleApp
                 case IDamage:
                     Console.ForegroundColor = ColorText(target);
                     ShowCombatantType(target);
+                    break;
+                case ITeam:
+                    Console.ForegroundColor = ColorText(ally!);
+                    ShowCombatantType(ally!);
                     break;
                 case IHeal:
                     Console.ForegroundColor = ColorText(attacker);

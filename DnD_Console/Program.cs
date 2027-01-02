@@ -17,7 +17,7 @@ namespace DnD_Combat.ConsoleApp
             Console.SetBufferSize(ConsoleSettings.WindowSize, 63);
             Console.Clear();
 
-            Game game = new (5, 5);
+            Game game = new (5, 2);
             game.Start();
 
             ConsoleRenderer.PrintParties(game.friendly, game.hostile);
@@ -39,38 +39,49 @@ namespace DnD_Combat.ConsoleApp
                     Combatant target = (turns[i] is Hero) ? opponent : game.friendly[Dice.Roll(game.friendly.Count) - 1];
                     
                     ConsoleRenderer.DeclareAttack(attacker, target);
-                    
                     CombatEncounter.CombatAction action = CombatEncounter.CombatAction.NotChosen;
-                    if (attacker is Hero)
-                {
-                        ConsoleRenderer.ShowActionMenu();
-                        do
+
+                    int result; CombatEncounter.CombatAction move; Combatant? fallen, healed;
+                    while (true)
+                    {
+                        if (attacker is Hero)
                         {
-                            ConsoleKeyInfo key = Console.ReadKey(true);
-
-                            action = key.Key switch
+                            ConsoleRenderer.ShowActionMenu();
+                            do
                             {
-                                ConsoleKey.A => CombatEncounter.CombatAction.Attack,
-                                ConsoleKey.S => CombatEncounter.CombatAction.Skill,
-                                _ => CombatEncounter.CombatAction.NotChosen
-                            };
+                                ConsoleKeyInfo key = Console.ReadKey(true);
 
-                            if (action == CombatEncounter.CombatAction.NotChosen)
+                                action = key.Key switch
+                                {
+                                    ConsoleKey.A => CombatEncounter.CombatAction.Attack,
+                                    ConsoleKey.S => CombatEncounter.CombatAction.Skill,
+                                    _ => CombatEncounter.CombatAction.NotChosen
+                                };
+
+                                if (action == CombatEncounter.CombatAction.NotChosen)
+                                {
+                                    ConsoleRenderer.WriteMessage("Wrong key pressed. Try again.");
+                                }
+                            } while (action == CombatEncounter.CombatAction.NotChosen);
+                        }
+
+                        try
+                        {
+                            (result, move, fallen, healed) = CombatEncounter.SingleRun(attacker, target, action);
+                            break;
+                        }
+                        catch (InvalidOperationException ex)
+                        {
+                            ConsoleRenderer.WriteMessage(ex.Message);
+
+                            if (attacker is not Hero)
                             {
-                                ConsoleRenderer.WriteMessage("Wrong key pressed. Try again.");
+                                (result, move, fallen, healed) = CombatEncounter.SingleRun(attacker, target, CombatEncounter.CombatAction.Attack);
+                                break;
                             }
-                        } while (action == CombatEncounter.CombatAction.NotChosen);
+                        }
                     }
 
-                    int result = 0; CombatEncounter.CombatAction move = CombatEncounter.CombatAction.NotChosen; Combatant? fallen = null;
-                    try
-                    {
-                        (result, move, fallen) = CombatEncounter.SingleRun(attacker, target, action);
-                    }
-                    catch (InvalidOperationException ex)
-                    {
-                        ConsoleRenderer.WriteMessage(ex.Message);
-                    }
 
                     switch (move)
                     {
@@ -81,7 +92,7 @@ namespace DnD_Combat.ConsoleApp
                         case CombatEncounter.CombatAction.Skill:
                             if (attacker.Skill != null)
                             {
-                                ConsoleRenderer.SkillAttack(attacker, target);
+                                ConsoleRenderer.SkillAttack(attacker, target, healed);
                                 switch (attacker.Skill)
                                 {
                                     case IDamage:

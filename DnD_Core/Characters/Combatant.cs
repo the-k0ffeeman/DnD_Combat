@@ -40,9 +40,9 @@ namespace DnD_Combat.Core
             CurrentHp = newHp;
         }
 
-        public void SetUnconcious() { Status = CombatantStatus.Unconscious; }
-        public void        Revive() { Status = CombatantStatus.Active; }
-        public void       SetDead() { Status = CombatantStatus.Dead; }
+        public void SetUnconscious() { Status = CombatantStatus.Unconscious; }
+        public void         Revive() { Status = CombatantStatus.Active; }
+        public void        SetDead() { Status = CombatantStatus.Dead; }
 
         /// <summary>
         /// Rolls the combatant's damage dice and adds the damage modifier.
@@ -60,7 +60,7 @@ namespace DnD_Combat.Core
             opponent.SetHp(Math.Max(0, opponent.CurrentHp - damage));
 
             if (opponent.CurrentHp == 0)
-                opponent.SetUnconcious();
+                opponent.SetUnconscious();
 
             return damage;
         }
